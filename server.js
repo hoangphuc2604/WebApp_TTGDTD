@@ -250,6 +250,7 @@ app.get('/api/trending', async (req, res) => {
     }
 })
 
-app.listen(5000, () => {
-    console.log('API RSS Server đang chạy tại http://localhost:5000');
+const port = process.env.PORT || 5000;
+app.listen(port, () => {
+    console.log(`API RSS Server đang chạy tại cổng ${port}`);
 });
