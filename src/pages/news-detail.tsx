@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import React, { useEffect, useState, useCallback } from "react";
+import React, {useEffect, useState, useCallback, useRef, useMemo} from "react";
 import Header from "../component/layout/Header";
 import Footer from "../component/layout/Footer";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -22,6 +22,8 @@ function ArticlePage() {
     const [loadCount, setLoadCount] = useState(0);
     const [isScrollLoading, setIsScrollLoading] = useState(false);
     const [slideIndex, setSlideIndex] = useState(0);
+    const [readingProgress, setReadingProgress] = useState<number>(0);
+    const articleContentRef = useRef<HTMLDivElement>(null);
 
     const formatDate = useCallback((dateStr?: string) => {
         if (!dateStr) return "Mới cập nhật";
@@ -46,6 +48,13 @@ function ArticlePage() {
     }, [id]);
 
     const article = articles.find((a) => a.id === id);
+
+    const bodyHtml = useMemo(() => {
+        if (!article) return "";
+        return (
+            fullHtml || article.content || `<p>${article.description || "Nội dung bài viết đang được cập nhật"}</p>`
+        );
+    }, [article, fullHtml]);
 
     useEffect(() => {
         const articleId = article?.id;
@@ -86,6 +95,42 @@ function ArticlePage() {
             controller.abort();
         };
     }, [article?.id, article?.link, dispatch]);
+
+    useEffect(() => {
+        let ticking = false;
+
+        const updateProgress = () => {
+            const el = articleContentRef.current;
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const elementTop = rect.top + window.scrollY;
+            const elementHeight = el.offsetHeight;
+            const totalScrollable = elementTop + elementHeight - window.innerHeight * 0.7;
+            if (totalScrollable <= 0){
+                setReadingProgress(100);
+                return;
+            }
+            const  progress = Math.min(100, Math.max(0, (window.scrollY / totalScrollable) * 100));
+            setReadingProgress(progress);
+        }
+        const onScrollOrResize = () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    updateProgress();
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }
+        updateProgress();
+        window.addEventListener("scroll", onScrollOrResize, { passive: true });
+        window.addEventListener("resize", onScrollOrResize);
+
+        return () => {
+            window.removeEventListener("scroll", onScrollOrResize);
+            window.removeEventListener("resize", onScrollOrResize);
+        }
+    }, [bodyHtml, isFetchingFull, id]);
 
     useEffect(() => {
         let ticking = false;
@@ -169,9 +214,9 @@ function ArticlePage() {
         setVisibleCount((prev) => prev + 4);
     };
 
-    const bodyHtml =
-        fullHtml || article.content
-        || `<p>${article.description || "Nội dung bài viết đang được cập nhật."}</p>`;
+    // const bodyHtml =
+    //     fullHtml || article.content
+    //     || `<p>${article.description || "Nội dung bài viết đang được cập nhật."}</p>`;
 
     const handleCommentSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -183,6 +228,20 @@ function ArticlePage() {
 
     return (
         <>
+            <div
+                className="progress reading-progress-bar"
+                role="progressbar"
+                aria-label="Tiến độ đọc bài viết"
+                aria-valuenow={Math.round(readingProgress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+            >
+                <div
+                    className="progress-bar bg-danger"
+                    style={{ width: `${readingProgress}%` }}
+                />
+            </div>
+
             <Header />
             <main className="container mt-4 mb-5 article-detail-page">
                 <div className="row">
@@ -203,52 +262,54 @@ function ArticlePage() {
                         </div>
 
                         <article>
-                            <h1 className="article-detail-title">{article.title}</h1>
+                            <div ref={articleContentRef}>
+                                <h1 className="article-detail-title">{article.title}</h1>
 
-                            <div className="article-meta-wrapper">
-                                <span className="author">{article.author || "Hà Nguyễn"}</span>
-                                <span className="date">{formatDate(article.date)} (GMT+7)</span>
-                            </div>
+                                <div className="article-meta-wrapper">
+                                    <span className="author">{article.author || "Hà Nguyễn"}</span>
+                                    <span className="date">{formatDate(article.date)} (GMT+7)</span>
+                                </div>
 
-                            <p className="article-sapo">
-                                {article.description || "Nội dung bài viết đang được cập nhật."}
-                            </p>
+                                <p className="article-sapo">
+                                    {article.description || "Nội dung bài viết đang được cập nhật."}
+                                </p>
 
-                            <img
-                                src={article.thumbnail}
-                                alt={article.title}
-                                className="article-detail-thumbnail"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src = fallbackImage;
-                                }}
-                            />
-
-                            {isFetchingFull ? (
-                                <p className="text-center text-muted my-4">Đang tải nội dung toàn bộ bài báo...</p>
-                            ) : (
-                                <div
-                                    className="article-detail-body"
-                                    dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                                <img
+                                    src={article.thumbnail}
+                                    alt={article.title}
+                                    className="article-detail-thumbnail"
+                                    onError={(e) => {
+                                        (e.target as HTMLImageElement).src = fallbackImage;
+                                    }}
                                 />
-                            )}
 
-                            <div className="article-tags mt-4 mb-5">
-                                <Link to={`/chuyen-muc/${article.category}`} className="tag-item">
-                                    {parentCategory ? parentCategory.label : (article.category || "Giáo dục")}
-                                </Link>
-                                {tags
-                                    .filter((tag) =>
-                                        tag.toLowerCase() !== (article.category || "").toLowerCase() &&
-                                        tag.toLowerCase() !== categoryName.toLowerCase()
-                                    )
-                                    .map((tag, index) => (
-                                        <Link key={index} to={`/tim-kiem?q=${encodeURIComponent(tag)}`} className="tag-item">
-                                            {tag}
-                                        </Link>
-                                    ))}
-                                {!isFetchingFull && tags.length === 0 && (
-                                    <span className="tag-item">Tin tức</span>
+                                {isFetchingFull ? (
+                                    <p className="text-center text-muted my-4">Đang tải nội dung toàn bộ bài báo...</p>
+                                ) : (
+                                    <div
+                                        className="article-detail-body"
+                                        dangerouslySetInnerHTML={{ __html: bodyHtml }}
+                                    />
                                 )}
+
+                                <div className="article-tags mt-4 mb-5">
+                                    <Link to={`/chuyen-muc/${article.category}`} className="tag-item">
+                                        {parentCategory ? parentCategory.label : (article.category || "Giáo dục")}
+                                    </Link>
+                                    {tags
+                                        .filter((tag) =>
+                                            tag.toLowerCase() !== (article.category || "").toLowerCase() &&
+                                            tag.toLowerCase() !== categoryName.toLowerCase()
+                                        )
+                                        .map((tag, index) => (
+                                            <Link key={index} to={`/tim-kiem?q=${encodeURIComponent(tag)}`} className="tag-item">
+                                                {tag}
+                                            </Link>
+                                        ))}
+                                    {!isFetchingFull && tags.length === 0 && (
+                                        <span className="tag-item">Tin tức</span>
+                                    )}
+                                </div>
                             </div>
 
                             {related.length > 0 && (
