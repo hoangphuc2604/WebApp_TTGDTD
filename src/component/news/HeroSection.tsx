@@ -30,14 +30,23 @@ function formatRealtime(date:string) {
 function HeroSection ({articles}: HeroSectionProps) {
     const [trendingTopics, setTrendingTopics] = useState<string[]>(Trending_Topics);
     useEffect(() => {
-        fetch("http://localhost:5000/api/trending")
-            .then((res) => res.json())
-            .then((data) =>{
-                if(Array.isArray(data) && data.length > 0){
+        const fetchTrending = async () => {
+            const apiURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+            try {
+                const res = await fetch(`${apiURL}/api/trending`);
+                if (!res.ok) throw new Error(`Lỗi HTTP: ${res.status}`);
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
                     setTrendingTopics(data);
+                } else {
+                    setTrendingTopics(Trending_Topics);
                 }
-            })
-            .catch((err) => console.error(" Lỗi tải trending", err));
+            } catch (err) {
+                console.error("Lỗi tải trending, dùng dữ liệu dự phòng:", err);
+                setTrendingTopics(Trending_Topics);
+            }
+        };
+        fetchTrending();
     }, []);
     const eventTagsRef = useRef<HTMLDivElement>(null);
     const scrollTags = useCallback((direction : number) => {
