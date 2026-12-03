@@ -84,14 +84,14 @@ function CategoryPage() {
                     )}
                 </div>
 
-                <div className="category-events">
+                <div className="gdtd-event-bar">
                     <i className="fa-solid fa-bolt event-icon"></i>
-                    <span className="event-title">Sự kiện</span>
-                    <div className="event-tags" ref={scrollRef}>
+                    <span className="gdtd-event-label">Sự kiện</span>
+                    <div className="gdtd-event-tags">
                         {sortedArticles.slice(0, 5).map((article) => {
-                            const shortTag = article.title.split(" ").slice(0, 2).join(" ");
+                            const shortTag = article.title.split(" ").slice(0, 2).join(" ").replace(/^#+\s*/, "");
                             return (
-                                <Link key={article.id} to={`/tim-kiem?q=${encodeURIComponent(shortTag)}`}>#{shortTag}</Link>
+                                <Link key={article.id} to={`/tim-kiem?q=${encodeURIComponent(shortTag)}`} className="gdtd-tag">#{shortTag}</Link>
                             );
                         })}
                     </div>

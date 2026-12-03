@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useState, useRef, useCallback} from "react";
 import {Link} from "react-router-dom";
 import type {Article} from "../../api/articleAPI";
 import "./HeroSection.css";
@@ -39,6 +39,15 @@ function HeroSection ({articles}: HeroSectionProps) {
             })
             .catch((err) => console.error(" Lỗi tải trending", err));
     }, []);
+    const eventTagsRef = useRef<HTMLDivElement>(null);
+    const scrollTags = useCallback((direction : number) => {
+        if (eventTagsRef.current) {
+            eventTagsRef.current.scrollBy({
+                left: direction * 200,
+                behavior: "smooth",
+            });
+        }
+    }, []);
     if(articles.length === 0) {
         return null;
     }
@@ -48,7 +57,7 @@ function HeroSection ({articles}: HeroSectionProps) {
         <section className="gdtd-hero-wrapper">
             <div className="gdtd-event-bar">
                 <span className="gdtd-event-label">⚡ Sự kiện</span>
-                <div className="gdtd-event-tags">
+                <div className="gdtd-event-tags" ref={eventTagsRef}>
                     {trendingTopics.map((topic,index) => {
                         const cleanTopic = topic.replace(/^#+\s*/, '');
                         return (
@@ -58,6 +67,22 @@ function HeroSection ({articles}: HeroSectionProps) {
                         );
                     })}
                 </div>
+                <button
+                    type="button"
+                    className="tag-scroll-btn"
+                    onClick={() => scrollTags(-1)}
+                    aria-label="Cuộn trái"
+                >
+                    <i className="fa-solid fa-caret-left"></i>
+                </button>
+                <button
+                    type="button"
+                    className="tag-scroll-btn"
+                    onClick={() => scrollTags(1)}
+                    aria-label="Cuộn phải"
+                >
+                    <i className="fa-solid fa-caret-right"></i>
+                </button>
             </div>
             <div className="gdtd-hero-top">
                 <Link to={`/bai-viet/${mainArticles.id}`} className="gdtd-main-thumb">
