@@ -24,6 +24,7 @@ function ArticlePage() {
     const [slideIndex, setSlideIndex] = useState(0);
     const [readingProgress, setReadingProgress] = useState<number>(0);
     const articleContentRef = useRef<HTMLDivElement>(null);
+    const [fontSize, setFontSize] = useState(18);
 
     const formatDate = useCallback((dateStr?: string) => {
         if (!dateStr) return "Mới cập nhật";
@@ -270,6 +271,12 @@ function ArticlePage() {
                                     <span className="date">{formatDate(article.date)} (GMT+7)</span>
                                 </div>
 
+                                <div className="font-size-controls mb-3">
+                                    <span className="me-2 text-muted fw-semibold" style={{fontSize: '17px'}}>Cỡ chữ: {fontSize}</span>
+                                    <button onClick={() => setFontSize(prev => Math.max(14, prev-2))} className="btn-font-size">A-</button>
+                                    <button onClick={() => setFontSize(prev => Math.min(26, prev+2))} className="btn-font-size">A+</button>
+                                </div>
+
                                 <p className="article-sapo">
                                     {article.description || "Nội dung bài viết đang được cập nhật."}
                                 </p>
@@ -288,6 +295,7 @@ function ArticlePage() {
                                 ) : (
                                     <div
                                         className="article-detail-body"
+                                        style={{fontSize: `${fontSize}px`}}
                                         dangerouslySetInnerHTML={{ __html: bodyHtml }}
                                     />
                                 )}

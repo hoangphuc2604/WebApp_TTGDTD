@@ -569,3 +569,26 @@
 .reading-progress-bar .progress-bar {
     transition: width 0.1s ease-out;
 }
+
+.font-size-controls{
+    display: flex;
+    align-items: center;
+}
+
+.btn-font-size{
+    background: white;
+    border: 1px solid white;
+    border-radius: 4px;
+    padding: 4px 12px;
+    margin-right: 8px;
+    font-weight: bold;
+    color: gray;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-font-size:hover{
+    background: red;
+    color: white;
+    border-color: red;
+}
