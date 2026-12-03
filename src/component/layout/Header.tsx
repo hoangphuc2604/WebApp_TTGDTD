@@ -140,6 +140,16 @@ function Header() {
     const [searchQuery, setSearchQuery] = useState("");
     const [showSuggestions, setShowSuggestions] = useState(false);
     const searchBoxRef = useRef<HTMLDivElement>(null);
+    const tagsScrollRef = useRef<HTMLDivElement>(null);
+
+    const scrollTags = useCallback((direction: number) => {
+        if (tagsScrollRef.current) {
+            tagsScrollRef.current.scrollBy({
+                left: direction * 160,
+                behavior: "smooth",
+            });
+        }
+    }, []);
 
     useEffect(() => {
         if (articles.length === 0) {
@@ -182,7 +192,7 @@ function Header() {
             }
         }
         return {
-            matchedTags: Array.from(tagSet).slice(0,4),
+            matchedTags: Array.from(tagSet).slice(0,12),
             matchedArticles: foundArticles,
         };
     }, [searchQuery, articles]);
@@ -251,7 +261,7 @@ function Header() {
                                             {matchedTags.length > 0 && (
                                                 <div className="autocomplete-section border-bottom">
                                                     <div className="autocomplete-label">Từ khóa nổi bật</div>
-                                                    <div className="d-flex flex-wrap gap-1 px-3 pb-2">
+                                                    <div ref={tagsScrollRef} className="d-flex flex-wrap gap-1 px-3 pb-2">
                                                         {matchedTags.map((tag, idx) => (
                                                             <Link
                                                                 key={idx}

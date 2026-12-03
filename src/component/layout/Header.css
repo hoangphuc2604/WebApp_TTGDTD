@@ -412,3 +412,49 @@
 .autocomplete-view-all:hover {
     background: #f0f0f0;
 }
+.autocomplete-tags-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.autocomplete-tags-list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+}
+
+.autocomplete-tags-list::-webkit-scrollbar {
+    display: none;
+}
+
+.autocomplete-tag-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tag-scroll-btn {
+    border: none;
+    background: #f3f4f6;
+    color: #c8102e;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tag-scroll-btn:hover {
+    background: #c8102e;
+    color: #ffffff;
+}
