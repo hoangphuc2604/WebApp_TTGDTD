@@ -18,6 +18,7 @@ import SearchPage from './pages/searchPage';
 
 import CategoryPage from './pages/CategoryPage';
 import ScrollToTop from "./component/ScrollToTop";
+import SavedNewsPage from './pages/SavedNewsPage';
 interface ProtectedRouteProps {
     children: React.ReactNode;
 }
@@ -62,6 +63,7 @@ const App: React.FC = () => {
                 <Route path="/login" element={<Login />}/>
                 <Route path="/chuyen-muc/:slug" element={<CategoryPage />} />
                 <Route path="/tim-kiem" element={<SearchPage />} />
+                <Route path="/tin-da-luu" element={<SavedNewsPage />} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
                 <Route path="*" element={<Navigate to="/" replace />}/>
             </Routes>
