@@ -25,6 +25,42 @@ function ArticlePage() {
     const [readingProgress, setReadingProgress] = useState<number>(0);
     const articleContentRef = useRef<HTMLDivElement>(null);
     const [fontSize, setFontSize] = useState(18);
+    const article = articles.find((a) => a.id === id);
+    const [isSave, setIsSave] = useState(false);
+
+    useEffect(() => {
+        try {
+            const savedList = JSON.parse(localStorage.getItem('saved_news') || '[]');
+            const checkExist = savedList.some((item: any) => item.id === article.id);
+            setIsSave(checkExist);
+        } catch (error) {
+            console.error("Lỗi đọc LocalStorage:", error);
+            localStorage.setItem('saved_news', '[]');
+            setIsSave(false);
+        }
+    }, [article]);
+
+    const handleSaveArticle = () => {
+        if (!article) return;
+        try {
+            let savedList = JSON.parse(localStorage.getItem('saved_news') || '[]');
+            if (isSave){
+                savedList = savedList.filter((item: any) => item.id !== article.id);
+            } else {
+                savedList.push({
+                    id: article.id,
+                    title: article.title,
+                    thumbnail: article.thumbnail,
+                    date: article.date
+                });
+            }
+            localStorage.setItem('saved_news', JSON.stringify(savedList));
+            setIsSave(!isSave);
+        } catch (error) {
+            console.error("Lỗi khi lưu bài viết:", error);
+            localStorage.setItem('saved_news', '[]');
+        }
+    };
 
     const formatDate = useCallback((dateStr?: string) => {
         if (!dateStr) return "Mới cập nhật";
@@ -47,8 +83,6 @@ function ArticlePage() {
         setTags([]);
         setIsScrollLoading(false);
     }, [id]);
-
-    const article = articles.find((a) => a.id === id);
 
     const bodyHtml = useMemo(() => {
         if (!article) return "";
@@ -267,14 +301,17 @@ function ArticlePage() {
                                 <h1 className="article-detail-title">{article.title}</h1>
 
                                 <div className="article-meta-wrapper">
-                                    <span className="author">{article.author || "Hà Nguyễn"}</span>
-                                    <span className="date">{formatDate(article.date)} (GMT+7)</span>
-                                </div>
-
-                                <div className="font-size-controls mb-3">
-                                    <span className="me-2 text-muted fw-semibold" style={{fontSize: '17px'}}>Cỡ chữ: {fontSize}</span>
-                                    <button onClick={() => setFontSize(prev => Math.max(14, prev-2))} className="btn-font-size">A-</button>
-                                    <button onClick={() => setFontSize(prev => Math.min(26, prev+2))} className="btn-font-size">A+</button>
+                                    <div className="meta-left">
+                                        <span className="author">{article.author || "Hà Nguyễn"}</span>
+                                        <span className="date">{formatDate(article.date)} (GMT+7)</span>
+                                    </div>
+                                    <button
+                                        className={isSave?"btn-save-article saved":"btn-save-article"}
+                                        onClick={handleSaveArticle}
+                                    >
+                                        <i className={isSave?"fa-solid fa-bookmark":"fa-regular fa-bookmark"}></i>
+                                        <span>{isSave?"Đã lưu":"Lưu bài"}</span>
+                                    </button>
                                 </div>
 
                                 <p className="article-sapo">
@@ -289,6 +326,12 @@ function ArticlePage() {
                                         (e.target as HTMLImageElement).src = fallbackImage;
                                     }}
                                 />
+
+                                <div className="font-size-controls mb-3">
+                                    <span className="me-2 text-muted fw-semibold" style={{fontSize: '17px'}}>Cỡ chữ: {fontSize}</span>
+                                    <button onClick={() => setFontSize(prev => Math.max(14, prev-2))} className="btn-font-size">A-</button>
+                                    <button onClick={() => setFontSize(prev => Math.min(26, prev+2))} className="btn-font-size">A+</button>
+                                </div>
 
                                 {isFetchingFull ? (
                                     <p className="text-center text-muted my-4">Đang tải nội dung toàn bộ bài báo...</p>

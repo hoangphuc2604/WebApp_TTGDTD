@@ -90,7 +90,8 @@
 
 .article-meta-wrapper {
     display: flex;
-    gap: 15px;
+    justify-content: space-between;
+    align-items: center;
     font-size: 14px;
     color: #777;
     margin-bottom: 15px;
@@ -98,9 +99,37 @@
     border-bottom: 1px solid #eee;
 }
 
-.article-meta-wrapper .author {
+.meta-left{
+    display: flex;
+    gap: 15px;
+}
+
+.meta-left .author {
     font-weight: 600;
     color: #333;
+}
+
+.btn-save-article {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid #c31e40;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-save-article:hover {
+    background-color: white;
+}
+
+.btn-save-article.saved {
+    background-color: #c31e40;
+    color: white;
 }
 
 .article-sapo {
@@ -577,7 +606,7 @@
 
 .btn-font-size{
     background: white;
-    border: 1px solid white;
+    border: 1px solid red;
     border-radius: 4px;
     padding: 4px 12px;
     margin-right: 8px;
