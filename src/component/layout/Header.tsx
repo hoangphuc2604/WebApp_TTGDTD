@@ -211,7 +211,6 @@ function Header() {
                         <div className="date">{currentDate}</div>
                         <div className="top-contact">
                             <div className="contact-item">
-                                {/* Thay icon điện thoại */}
                                 <i className="fa-solid fa-phone contact-icon"></i>
                                 <span>
                                     Đường dây nóng:
@@ -219,7 +218,6 @@ function Header() {
                                 </span>
                             </div>
                             <div className="contact-item">
-                                {/* Thay icon email */}
                                 <i className="fa-solid fa-envelope contact-icon"></i>
                                 <span>
                                     Email:
@@ -322,6 +320,10 @@ function Header() {
                                         </div>
                                     )}
                                 </div>
+                                <Link to="/tin-da-luu" className="saved-news-link">
+                                    <i className="fa-solid fa-bookmark"></i>
+                                    <span>Tin đã lưu</span>
+                                </Link>
                                 <a href="#" className="logo-gdtd">
                                     <img src={logoGDTD} alt="Giáo dục Thủ đô" />
                                 </a>
@@ -339,7 +341,6 @@ function Header() {
                         className={({ isActive }) => `home-button ${isActive ? "active" : ""}`}
                         aria-label="Trang chủ"
                     >
-                        {/* Thay icon ngôi nhà */}
                         <i className="fa-solid fa-house"></i>
                     </NavLink>
 
