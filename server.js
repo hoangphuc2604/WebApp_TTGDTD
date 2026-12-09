@@ -3,7 +3,6 @@ import cors from 'cors';
 import Parser from 'rss-parser';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
-import {success} from "concurrently/dist/lib/defaults.js";
 
 const app = express();
 app.use(cors());
