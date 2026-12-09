@@ -101,7 +101,7 @@ function CommentSection({articleId}: CommentSectionProps) {
                     parentId,
                     author: author.trim(),
                     email: email.trim(),
-                    contents: text.trim(),
+                    content: text.trim(),
                 }),
             });
             if(!res.ok) throw new Error("Lỗi gửi bình luận");
