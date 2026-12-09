@@ -6,6 +6,7 @@ import * as cheerio from 'cheerio';
 
 const app = express();
 app.use(cors());
+app.use(express.json());
 
 const parser = new Parser({ timeout: 20000 });
 
@@ -249,7 +250,68 @@ app.get('/api/trending', async (req, res) => {
         res.status(200).json(trendingCache.data|| fallbackTopics);
     }
 })
-
+let commentsStore = [
+    {
+        id: 'cmt-1',
+        articleId: 'GLOBAL_SAMPLE',
+        parentId: null,
+        author: 'Nguyễn Minh Tuấn',
+        email: 'tuannguyen@gmail.com',
+        content: 'Thông tin rất kịp thời và hữu ích cho phụ huynh, học sinh nắm bắt kế hoạch năm học.',
+        likes: 12,
+        createdAt: new Date(Date.now() - 3600 * 1000 * 2).toISOString(),
+    },
+    {
+        id: 'cmt-2',
+        articleId: 'GLOBAL_SAMPLE',
+        parentId: 'cmt-1',
+        author: 'Lê Thu Hà',
+        email: '',
+        content: 'Đồng quan điểm với bạn, mong nhà trường sớm có hướng dẫn chi tiết.',
+        likes: 4,
+        createdAt: new Date(Date.now() - 3600 * 1000).toISOString(),
+    }
+]
+app.get('/api/comments', async (req, res) => {
+    const {articleId} = req.query;
+    const result = commentsStore.filter((c) => c.articleId === articleId || c.articleId === 'GLOBAL_SAMPLE');
+    res.status(200).json(result);
+})
+app.post('/api/comments', async (req, res) => {
+    const {articleId, parentId = null, author, email ='', content} = req.body;
+    if(!articleId || !author?.trim() || !content?.trim()) {
+        return res.status(400).json({message: 'Vui lòng nhập đầy đủ họ tên và nội dung'});
+    }
+    const newComment = {
+        id: `cmt-${Date.now()}`,
+        articleId,
+        parentId,
+        author: author.trim(),
+        email: email.trim(),
+        content: content.trim(),
+        likes: 0,
+        createdAt: new Date().toISOString(),
+    }
+    commentsStore.unshift(newComment);
+    res.status(201).json(newComment);
+})
+app.patch('/api/comments/:id', async (req, res) => {
+    const {id} = req.params;
+    const {likes} = req.body;
+    const target = commentsStore.find((comment) => comment.id === id);
+    if (!target) {
+        return res.status(404).json({message: 'Không tìm thấy bình luận'})
+    }
+    if(typeof likes === 'number') {
+        target.likes = Math.max(0, likes);
+    }
+    res.status(200).json(target);
+})
+app.delete('/api/comments/:id', async (req, res) => {
+    const {id} = req.params;
+    commentsStore = commentsStore.filter((comment) => comment.id !== id && comment.parentId !== id);
+    res.status(200).json({success:true});
+})
 const port = process.env.PORT || 5000;
 app.listen(port, () => {
     console.log(`API RSS Server đang chạy tại cổng ${port}`);

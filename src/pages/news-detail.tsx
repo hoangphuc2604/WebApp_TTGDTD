@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import React, {useEffect, useState, useCallback, useRef, useMemo} from "react";
 import Header from "../component/layout/Header";
 import Footer from "../component/layout/Footer";
+import CommentSection from "../component/news/CommentSection";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { fetchNews, setArticleTags } from "../store/newsSlice";
 import { menuItems } from "../component/layout/Header";
@@ -17,7 +18,6 @@ function ArticlePage() {
     const [fullHtml, setFullHtml] = useState<string>("");
     const [isFetchingFull, setIsFetchingFull] = useState(false);
     const [tags, setTags] = useState<string[]>([]);
-    const [commentText, setCommentText] = useState("");
     const [visibleCount, setVisibleCount] = useState(4);
     const [loadCount, setLoadCount] = useState(0);
     const [isScrollLoading, setIsScrollLoading] = useState(false);
@@ -29,6 +29,7 @@ function ArticlePage() {
     const [isSave, setIsSave] = useState(false);
 
     useEffect(() => {
+        if(!article) return;
         try {
             const savedList = JSON.parse(localStorage.getItem('saved_news') || '[]');
             const checkExist = savedList.some((item: any) => item.id === article.id);
@@ -253,11 +254,6 @@ function ArticlePage() {
     //     fullHtml || article.content
     //     || `<p>${article.description || "Nội dung bài viết đang được cập nhật."}</p>`;
 
-    const handleCommentSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        alert("Tính năng bình luận đang được phát triển!");
-        setCommentText("");
-    };
 
     const currentUrl = window.location.href;
 
@@ -376,21 +372,7 @@ function ArticlePage() {
                                 </div>
                             )}
 
-                            <div className="comment-section mb-5">
-                                <h4 className="comment-title">Bình luận</h4>
-                                <form onSubmit={handleCommentSubmit}>
-                                    <textarea
-                                        className="form-control comment-input"
-                                        rows={3}
-                                        placeholder="* Ý kiến của bạn sẽ được biên tập trước khi đăng. Xin vui lòng gõ Tiếng Việt có dấu."
-                                        value={commentText}
-                                        onChange={(e) => setCommentText(e.target.value)}
-                                    ></textarea>
-                                    <div className="text-end mt-2">
-                                        <button type="submit" className="btn btn-danger">Gửi bình luận</button>
-                                    </div>
-                                </form>
-                            </div>
+                            <CommentSection articleId={article.link || article.id} />
 
                             {sameCategoryArticles.length > 0 && (
                                 <div className="box-cung-chuyen-muc mb-5">
