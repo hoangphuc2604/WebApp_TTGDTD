@@ -312,6 +312,99 @@ app.delete('/api/comments/:id', async (req, res) => {
     commentsStore = commentsStore.filter((comment) => comment.id !== id && comment.parentId !== id);
     res.status(200).json({success:true});
 })
+const weatherStore = {
+    'TP. Hồ Chí Minh': {
+        temperature: 32,
+        humidity: 68,
+        windSpeed: 14,
+        weatherCode: 1,
+        forecast: [
+            { offsetDays: 1, minTemp: 25, maxTemp: 33, weatherCode: 1 },
+            { offsetDays: 2, minTemp: 24, maxTemp: 31, weatherCode: 61 },
+            { offsetDays: 3, minTemp: 25, maxTemp: 32, weatherCode: 0 },
+        ],
+    },
+    'Hà Nội': {
+        temperature: 21,
+        humidity: 75,
+        windSpeed: 11,
+        weatherCode: 3,
+        forecast: [
+            { offsetDays: 1, minTemp: 17, maxTemp: 22, weatherCode: 2 },
+            { offsetDays: 2, minTemp: 16, maxTemp: 20, weatherCode: 61 },
+            { offsetDays: 3, minTemp: 18, maxTemp: 24, weatherCode: 0 },
+        ],
+    },
+    'Đà Nẵng': {
+        temperature: 26,
+        humidity: 78,
+        windSpeed: 16,
+        weatherCode: 61,
+        forecast: [
+            { offsetDays: 1, minTemp: 22, maxTemp: 27, weatherCode: 2 },
+            { offsetDays: 2, minTemp: 23, maxTemp: 28, weatherCode: 1 },
+            { offsetDays: 3, minTemp: 23, maxTemp: 29, weatherCode: 0 },
+        ],
+    },
+    'Huế': {
+        temperature: 24,
+        humidity: 82,
+        windSpeed: 13,
+        weatherCode: 61,
+        forecast: [
+            { offsetDays: 1, minTemp: 20, maxTemp: 25, weatherCode: 61 },
+            { offsetDays: 2, minTemp: 21, maxTemp: 26, weatherCode: 2 },
+            { offsetDays: 3, minTemp: 21, maxTemp: 27, weatherCode: 1 },
+        ],
+    },
+    'Cần Thơ': {
+        temperature: 31,
+        humidity: 72,
+        windSpeed: 12,
+        weatherCode: 1,
+        forecast: [
+            { offsetDays: 1, minTemp: 24, maxTemp: 32, weatherCode: 1 },
+            { offsetDays: 2, minTemp: 24, maxTemp: 31, weatherCode: 80 },
+            { offsetDays: 3, minTemp: 25, maxTemp: 32, weatherCode: 0 },
+        ],
+    },
+    'Hải Phòng': {
+        temperature: 20,
+        humidity: 76,
+        windSpeed: 15,
+        weatherCode: 2,
+        forecast: [
+            { offsetDays: 1, minTemp: 16, maxTemp: 21, weatherCode: 2 },
+            { offsetDays: 2, minTemp: 15, maxTemp: 19, weatherCode: 61 },
+            { offsetDays: 3, minTemp: 17, maxTemp: 23, weatherCode: 0 },
+        ],
+    },
+};
+app.get('/api/weather', (req, res) => {
+    const city = req.query.city || 'TP. Hồ Chí Minh';
+    const cityData = weatherStore[city] || weatherStore['TP. Hồ Chí Minh'];
+    const daily = cityData.forecast.map((item) =>{
+        const target = new Date();
+        target.setDate(target.getDate() + item.offsetDays);
+        return {
+            date: target.toISOString().split('T')[0],
+            minTemp: item.minTemp,
+            maxTemp: item.maxTemp,
+            weatherCode: item.weatherCode,
+        };
+    });
+    res.status(200).json({
+        city,
+        cities: Object.keys(weatherStore),
+        current: {
+            temperature: cityData.temperature,
+            humidity: cityData.humidity,
+            windSpeed: cityData.windSpeed,
+            weatherCode: cityData.weatherCode,
+        },
+        daily,
+    });
+})
 const port = process.env.PORT || 5000;
 app.listen(port, () => {
     console.log(`API RSS Server đang chạy tại cổng ${port}`);
