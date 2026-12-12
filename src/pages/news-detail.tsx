@@ -1,8 +1,9 @@
 import { useParams, Link } from "react-router-dom";
-import React, {useEffect, useState, useCallback, useRef, useMemo} from "react";
+import {useEffect, useState, useCallback, useRef, useMemo} from "react";
 import Header from "../component/layout/Header";
 import Footer from "../component/layout/Footer";
 import CommentSection from "../component/news/CommentSection";
+import WeatherWidget from "../component/news/WeatherWidget";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { fetchNews, setArticleTags } from "../store/newsSlice";
 import { menuItems } from "../component/layout/Header";
@@ -452,6 +453,11 @@ function ArticlePage() {
                                 </div>
                             )}
                         </article>
+                    </div>
+                    <div className="col-lg-3 mt-4 mt-lg-0">
+                        <div className="sticky-top" style={{ top: "20px", zIndex: 1}}>
+                            <WeatherWidget />
+                        </div>
                     </div>
                 </div>
             </main>
